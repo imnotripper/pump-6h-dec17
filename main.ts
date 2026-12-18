@@ -22,13 +22,14 @@
 //      mild-rise band (0.94-1.45x the mark), buyers kept arriving
 //      and short-window flow is positive. No vertical chase that
 //      +2-slot latency makes unbuyable anyway.
-//   3. Smaller capped size: score-scaled 0.24-0.36 SOL (the harness
+//   3. Smaller capped size: score-scaled 0.26-0.40 SOL (the harness
 //      1%-of-real-reserve cap binds below that on thin coins), max
 //      1.2 SOL total exposure. No single rebuilt-window coin can
 //      dominate, and round-trip fee drag per trade shrinks.
-//   4. Faster asymmetric exits: 9% hard stop, trail armed at +4.5%
-//      keeping 95.5% of peak liquidation value, 32-slot time stop
-//      unless already +2%, 90-slot max hold, 1.9x hard take-profit,
+//   4. Asymmetric exits (Dec-16 set, re-validated in a local sweep
+//      against tighter variants): 12% hard stop, trail armed at +6%
+//      keeping 94% of peak liquidation value, 40-slot time stop
+//      unless already +2%, 110-slot max hold, 1.9x hard take-profit,
 //      creator-sell and sell-pressure bailouts.
 //   5. Tighter loss budget: two consecutive losing exits pause new
 //      entries for 4000 slots and permanently halve size; equity
@@ -68,16 +69,16 @@ const PRICE_FLOOR = 0.94;
 const PRICE_CEIL = 1.45;
 
 // Sizing: capped hard; the 1%-of-real-reserve harness cap binds below it.
-const BASE_SOL = 0.24;
-const MAX_SOL = 0.36;
+const BASE_SOL = 0.26;
+const MAX_SOL = 0.40;
 
 // Exits: cut fast, bank the pop, never marry a launch.
-const STOP = 0.09;
-const TRAIL_ARM = 1.045;
-const TRAIL_KEEP = 0.955;
-const TIME_STOP = 32;
+const STOP = 0.12;
+const TRAIL_ARM = 1.06;
+const TRAIL_KEEP = 0.94;
+const TIME_STOP = 40;
 const TIME_STOP_MIN_GAIN = 1.02;
-const MAX_HOLD = 90;
+const MAX_HOLD = 110;
 const HARD_TP = 1.9;
 const SELL_PRESSURE_SOL = 0.35;
 
