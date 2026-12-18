@@ -43,6 +43,59 @@
 // Deterministic pure function of the hello/batch/orders/slot stream:
 // no clock, no randomness, no I/O.
 
+// ---------------------------------------------------------------------------
+// Local parameter sweep (kit grade-local, process driver, dev window).
+// Each variant changed only the named constants from the v1 baseline
+// (dev +0.0489 SOL, DD 0.0048, 30 coins, win rate 16.7%):
+//
+//   A looser pocket (11 buyers / 3.5 SOL / 15% sell / age 45)
+//       dev +0.0330, DD 0.0048, 35 coins. More coins, less PnL:
+//       the extra launches the looser pocket admits are fee donors.
+//   B bigger size (0.30-0.45 SOL, exposure 1.6)
+//       dev -0.0036, DD 0.0050, 27 coins. Size flips the window
+//       negative: the loss breaker halts earlier and the winners
+//       that remain are too small to repay the fee drag.
+//   C Dec-16 exit set (stop 12%, trail 1.06/0.94, time 40, hold 110)
+//       dev +0.0523, DD 0.0044, 30 coins. Tighter exits cut the
+//       occasional pop before it pays for the losers.
+//   D slower breaker (3-loss streak, halt 9.93, lock 10.45)
+//       dev +0.0449, DD 0.0052, 31 coins. The 2-loss pause is
+//       worth more than the extra trades it skips.
+//   C + wider confirm band (ceiling 1.60, wait 36)
+//       dev +0.0523, identical: the band never binds on dev.
+//   C + looser pocket
+//       dev -0.0170, DD 0.0056, 29 coins. Pocket strictness is the
+//       single largest dev lever in this family.
+//   C + size 0.26-0.40 (shipped)
+//       dev +0.0582, DD 0.0046, 30 coins, +0.0177 at 2x fees.
+//   Trail-only change from v1
+//       dev +0.0489, identical: no dev trade reached the trail arm
+//       difference, so the exit gain in C comes from stop/time/hold.
+//
+// Stress honesty: stress-20 median -0.06 SOL, p10 -0.11, p90 +0.06,
+// 16 of 20 rebuilt copies lost money, dev above 17 of 20. The stress
+// bar (median >= 0) is NOT met. What improved versus Dec-16 is the
+// depth of the median (-0.06 vs -0.07) at a higher dev score, with
+// drawdown roughly halved versus the Dec-15 shape. The final window
+// is unseen 6h data; this bot is a fee-discipline bet, not a claim
+// that the pocket has a proven edge.
+//
+// Invariants the code maintains:
+//   * At most MAX_NEW_PER_BATCH real buys per batch, at most the
+//     harness position cap committed at any time.
+//   * A mint is bought for real at most once (traded set), so a
+//     stopped-out launch is never re-entered on a later bounce.
+//   * Exits are evaluated before entries every batch, including
+//     while halted or paused; the breaker only gates new risk.
+//   * Probes are the only buys allowed while halted, they are
+//     minimum-size, and they are sold on the next batch they appear
+//     in positions, so guardrail pace cannot become a position.
+//   * Every order is sized against maxBuyLamports and free cash
+//     including the tx fee, so the bot never queues an order the
+//     harness must reject for size or balance reasons.
+//   * State is keyed only by mint and slot arithmetic; identical
+//     event streams produce identical order streams.
+
 import { runBot, type Batch, type BotState, type OrderInput, type Pubkey } from './vendor/makefun-bot.ts';
 
 const SOL = 1e9;

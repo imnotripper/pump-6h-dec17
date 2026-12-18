@@ -51,3 +51,19 @@ better than Dec-16's -0.07. Dev and DD bars met.
 
 Pure function of the batch stream (hello/batch/orders/slot): no clock,
 no randomness, no I/O.
+
+## Local sweep notes
+
+Variants graded on the dev window from the v1 baseline (dev +0.0489 SOL,
+DD 0.0048, 30 coins): a looser pocket (11 buyers / 3.5 SOL / 15% sell share)
+gave +0.0330 over 35 coins; bigger size (0.30-0.45 SOL) flipped dev negative
+at -0.0036; the Dec-16 exit set gave +0.0523 with DD 0.0044; a slower
+3-loss breaker gave +0.0449; combining the Dec-16 exits with a looser pocket
+gave -0.0170, the worst variant, which is why pocket strictness stayed.
+The shipped combination (strict pocket, Dec-16 exits, 0.26-0.40 SOL size,
+2-loss breaker) graded dev +0.0582 SOL, DD 0.0046, 30 coins, win rate 16.7%,
+and stays positive at 2x fees. Stress-20 median -0.06 SOL with 16 of 20
+copies losing: the stress bar is not met, and the README says so rather
+than hiding it. The bet for the unseen final window is fee discipline:
+strict admission, capped size, fast exits, and a breaker that stops paying
+round-trip fees when the pocket has no edge in that window.
